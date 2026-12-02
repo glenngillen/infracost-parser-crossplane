@@ -1,0 +1,49 @@
+---
+apiVersion: aws.platform.upbound.io/v1alpha1
+kind: Network
+metadata:
+  name: my-network
+status:
+  conditions: []
+---
+apiVersion: ec2.aws.m.upbound.io/v1beta1
+kind: VPC
+metadata:
+  annotations:
+    crossplane.io/composition-resource-name: vpc
+  generateName: my-network-
+  labels:
+    crossplane.io/composite: my-network
+spec:
+  forProvider:
+    cidrBlock: 10.0.0.0/16
+    region: eu-west-1
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+spec:
+  replicas: 2
+  template:
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27
+---
+apiVersion: kubernetes.crossplane.io/v1alpha2
+kind: Object
+metadata:
+  name: sample-object
+spec:
+  forProvider:
+    manifest:
+      apiVersion: v1
+      kind: ConfigMap
+---
+apiVersion: pkg.crossplane.io/v1
+kind: Provider
+metadata:
+  name: provider-aws-ec2
+spec:
+  package: xpkg.upbound.io/upbound/provider-aws-ec2:v2.1.0

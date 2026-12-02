@@ -1,0 +1,851 @@
+{
+  "diagnostics": [
+    {
+      "error": "skipped 1 non-priceable document(s): 0 crossplane machinery, 1 other",
+      "ignored": true,
+      "type": "DIAGNOSTIC_TYPE_PARSE_ERROR"
+    }
+  ],
+  "tree": {
+    "providers": {
+      "aws": {
+        "services": {
+          "ec2": {
+            "resources": [
+              {
+                "attributes": {
+                  "entries": {
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_internet_gateway"
+                      },
+                      {
+                        "value": "configuration-aws-network-igw"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_internet_gateway",
+                  "source": {
+                    "endLine": "46",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "19"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/InternetGateway/configuration-aws-network/igw",
+                "region": "us-west-2",
+                "type": "aws_internet_gateway"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_main_route_table_association"
+                      },
+                      {
+                        "value": "configuration-aws-network-mrt"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_main_route_table_association",
+                  "source": {
+                    "endLine": "76",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "47"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/MainRouteTableAssociation/configuration-aws-network/mrt",
+                "region": "us-west-2",
+                "type": "aws_main_route_table_association"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "destination_cidr_block": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.destinationCidrBlock",
+                      "stringValue": "0.0.0.0/0"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_route"
+                      },
+                      {
+                        "value": "configuration-aws-network-route"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_route",
+                  "source": {
+                    "endLine": "107",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "77"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/Route/configuration-aws-network/route",
+                "region": "us-west-2",
+                "type": "aws_route"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_route_table"
+                      },
+                      {
+                        "value": "configuration-aws-network-rt"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_route_table",
+                  "source": {
+                    "endLine": "135",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "108"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/RouteTable/configuration-aws-network/rt",
+                "region": "us-west-2",
+                "type": "aws_route_table"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_route_table_association"
+                      },
+                      {
+                        "value": "configuration-aws-network-rta-us-west-2a-192-168-0-0-18-public"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_route_table_association",
+                  "source": {
+                    "endLine": "168",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "136"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/RouteTableAssociation/configuration-aws-network/rta-us-west-2a-192-168-0-0-18-public",
+                "region": "us-west-2",
+                "type": "aws_route_table_association"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_route_table_association"
+                      },
+                      {
+                        "value": "configuration-aws-network-rta-us-west-2a-192-168-128-0-18-private"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_route_table_association",
+                  "source": {
+                    "endLine": "201",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "169"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/RouteTableAssociation/configuration-aws-network/rta-us-west-2a-192-168-128-0-18-private",
+                "region": "us-west-2",
+                "type": "aws_route_table_association"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_route_table_association"
+                      },
+                      {
+                        "value": "configuration-aws-network-rta-us-west-2b-192-168-192-0-18-private"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_route_table_association",
+                  "source": {
+                    "endLine": "234",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "202"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/RouteTableAssociation/configuration-aws-network/rta-us-west-2b-192-168-192-0-18-private",
+                "region": "us-west-2",
+                "type": "aws_route_table_association"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_route_table_association"
+                      },
+                      {
+                        "value": "configuration-aws-network-rta-us-west-2b-192-168-64-0-18-public"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_route_table_association",
+                  "source": {
+                    "endLine": "267",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "235"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/RouteTableAssociation/configuration-aws-network/rta-us-west-2b-192-168-64-0-18-public",
+                "region": "us-west-2",
+                "type": "aws_route_table_association"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "description": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.description",
+                      "stringValue": "Allow access to databases"
+                    },
+                    "name": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.name",
+                      "stringValue": "platform-ref-aws-cluster"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_security_group"
+                      },
+                      {
+                        "value": "configuration-aws-network-sg"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_security_group",
+                  "source": {
+                    "endLine": "297",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "268"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/SecurityGroup/configuration-aws-network/sg",
+                "region": "us-west-2",
+                "type": "aws_security_group"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "cidr_blocks": {
+                      "flags": "1",
+                      "listValue": {
+                        "values": [
+                          {
+                            "flags": "1",
+                            "sourceFieldName": "spec.forProvider.cidrBlocks[0]",
+                            "stringValue": "0.0.0.0/0"
+                          }
+                        ]
+                      },
+                      "sourceFieldName": "spec.forProvider.cidrBlocks"
+                    },
+                    "description": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.description",
+                      "stringValue": "Everywhere"
+                    },
+                    "from_port": {
+                      "flags": "1",
+                      "intValue": "3306",
+                      "sourceFieldName": "spec.forProvider.fromPort"
+                    },
+                    "protocol": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.protocol",
+                      "stringValue": "tcp"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    },
+                    "to_port": {
+                      "flags": "1",
+                      "intValue": "3306",
+                      "sourceFieldName": "spec.forProvider.toPort"
+                    },
+                    "type": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.type",
+                      "stringValue": "ingress"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_security_group_rule"
+                      },
+                      {
+                        "value": "configuration-aws-network-sgr-mysql"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_security_group_rule",
+                  "source": {
+                    "endLine": "332",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "298"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/SecurityGroupRule/configuration-aws-network/sgr-mysql",
+                "region": "us-west-2",
+                "type": "aws_security_group_rule"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "cidr_blocks": {
+                      "flags": "1",
+                      "listValue": {
+                        "values": [
+                          {
+                            "flags": "1",
+                            "sourceFieldName": "spec.forProvider.cidrBlocks[0]",
+                            "stringValue": "0.0.0.0/0"
+                          }
+                        ]
+                      },
+                      "sourceFieldName": "spec.forProvider.cidrBlocks"
+                    },
+                    "description": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.description",
+                      "stringValue": "Everywhere"
+                    },
+                    "from_port": {
+                      "flags": "1",
+                      "intValue": "5432",
+                      "sourceFieldName": "spec.forProvider.fromPort"
+                    },
+                    "protocol": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.protocol",
+                      "stringValue": "tcp"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    },
+                    "to_port": {
+                      "flags": "1",
+                      "intValue": "5432",
+                      "sourceFieldName": "spec.forProvider.toPort"
+                    },
+                    "type": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.type",
+                      "stringValue": "ingress"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_security_group_rule"
+                      },
+                      {
+                        "value": "configuration-aws-network-sgr-postgres"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_security_group_rule",
+                  "source": {
+                    "endLine": "367",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "333"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/SecurityGroupRule/configuration-aws-network/sgr-postgres",
+                "region": "us-west-2",
+                "type": "aws_security_group_rule"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "availability_zone": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.availabilityZone",
+                      "stringValue": "us-west-2a"
+                    },
+                    "cidr_block": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.cidrBlock",
+                      "stringValue": "192.168.0.0/18"
+                    },
+                    "map_public_ip_on_launch": {
+                      "boolValue": true,
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.mapPublicIpOnLaunch"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    },
+                    "tags": {
+                      "objectValue": {
+                        "entries": {
+                          "kubernetes.io/role/elb": {
+                            "flags": "1",
+                            "sourceFieldName": "spec.forProvider.tags.kubernetes.io/role/elb",
+                            "stringValue": "1"
+                          },
+                          "networks.aws.platform.upbound.io/network-id": {
+                            "flags": "1",
+                            "sourceFieldName": "spec.forProvider.tags.networks.aws.platform.upbound.io/network-id",
+                            "stringValue": "configuration-aws-network"
+                          }
+                        }
+                      },
+                      "sourceFieldName": "spec.forProvider.tags"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_subnet"
+                      },
+                      {
+                        "value": "configuration-aws-network-subnet-us-west-2a-192-168-0-0-18-public"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_subnet",
+                  "source": {
+                    "endLine": "403",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "368"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/Subnet/configuration-aws-network/subnet-us-west-2a-192-168-0-0-18-public",
+                "isSupported": true,
+                "region": "us-west-2",
+                "supportsTags": true,
+                "tags": [
+                  {
+                    "key": {
+                      "stringValue": "kubernetes.io/role/elb"
+                    },
+                    "value": {
+                      "stringValue": "1"
+                    }
+                  },
+                  {
+                    "key": {
+                      "stringValue": "networks.aws.platform.upbound.io/network-id"
+                    },
+                    "value": {
+                      "stringValue": "configuration-aws-network"
+                    }
+                  }
+                ],
+                "type": "subnets"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "availability_zone": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.availabilityZone",
+                      "stringValue": "us-west-2a"
+                    },
+                    "cidr_block": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.cidrBlock",
+                      "stringValue": "192.168.128.0/18"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    },
+                    "tags": {
+                      "objectValue": {
+                        "entries": {
+                          "kubernetes.io/role/internal-elb": {
+                            "flags": "1",
+                            "sourceFieldName": "spec.forProvider.tags.kubernetes.io/role/internal-elb",
+                            "stringValue": "1"
+                          }
+                        }
+                      },
+                      "sourceFieldName": "spec.forProvider.tags"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_subnet"
+                      },
+                      {
+                        "value": "configuration-aws-network-subnet-us-west-2a-192-168-128-0-18-private"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_subnet",
+                  "source": {
+                    "endLine": "437",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "404"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/Subnet/configuration-aws-network/subnet-us-west-2a-192-168-128-0-18-private",
+                "isSupported": true,
+                "region": "us-west-2",
+                "supportsTags": true,
+                "tags": [
+                  {
+                    "key": {
+                      "stringValue": "kubernetes.io/role/internal-elb"
+                    },
+                    "value": {
+                      "stringValue": "1"
+                    }
+                  }
+                ],
+                "type": "subnets"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "availability_zone": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.availabilityZone",
+                      "stringValue": "us-west-2b"
+                    },
+                    "cidr_block": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.cidrBlock",
+                      "stringValue": "192.168.192.0/18"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    },
+                    "tags": {
+                      "objectValue": {
+                        "entries": {
+                          "kubernetes.io/role/internal-elb": {
+                            "flags": "1",
+                            "sourceFieldName": "spec.forProvider.tags.kubernetes.io/role/internal-elb",
+                            "stringValue": "1"
+                          }
+                        }
+                      },
+                      "sourceFieldName": "spec.forProvider.tags"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_subnet"
+                      },
+                      {
+                        "value": "configuration-aws-network-subnet-us-west-2b-192-168-192-0-18-private"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_subnet",
+                  "source": {
+                    "endLine": "471",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "438"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/Subnet/configuration-aws-network/subnet-us-west-2b-192-168-192-0-18-private",
+                "isSupported": true,
+                "region": "us-west-2",
+                "supportsTags": true,
+                "tags": [
+                  {
+                    "key": {
+                      "stringValue": "kubernetes.io/role/internal-elb"
+                    },
+                    "value": {
+                      "stringValue": "1"
+                    }
+                  }
+                ],
+                "type": "subnets"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "availability_zone": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.availabilityZone",
+                      "stringValue": "us-west-2b"
+                    },
+                    "cidr_block": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.cidrBlock",
+                      "stringValue": "192.168.64.0/18"
+                    },
+                    "map_public_ip_on_launch": {
+                      "boolValue": true,
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.mapPublicIpOnLaunch"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    },
+                    "tags": {
+                      "objectValue": {
+                        "entries": {
+                          "kubernetes.io/role/elb": {
+                            "flags": "1",
+                            "sourceFieldName": "spec.forProvider.tags.kubernetes.io/role/elb",
+                            "stringValue": "1"
+                          },
+                          "networks.aws.platform.upbound.io/network-id": {
+                            "flags": "1",
+                            "sourceFieldName": "spec.forProvider.tags.networks.aws.platform.upbound.io/network-id",
+                            "stringValue": "configuration-aws-network"
+                          }
+                        }
+                      },
+                      "sourceFieldName": "spec.forProvider.tags"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_subnet"
+                      },
+                      {
+                        "value": "configuration-aws-network-subnet-us-west-2b-192-168-64-0-18-public"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_subnet",
+                  "source": {
+                    "endLine": "507",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "472"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/Subnet/configuration-aws-network/subnet-us-west-2b-192-168-64-0-18-public",
+                "isSupported": true,
+                "region": "us-west-2",
+                "supportsTags": true,
+                "tags": [
+                  {
+                    "key": {
+                      "stringValue": "kubernetes.io/role/elb"
+                    },
+                    "value": {
+                      "stringValue": "1"
+                    }
+                  },
+                  {
+                    "key": {
+                      "stringValue": "networks.aws.platform.upbound.io/network-id"
+                    },
+                    "value": {
+                      "stringValue": "configuration-aws-network"
+                    }
+                  }
+                ],
+                "type": "subnets"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "cidr_block": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.cidrBlock",
+                      "stringValue": "192.168.0.0/16"
+                    },
+                    "enable_dns_hostnames": {
+                      "boolValue": true,
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.enableDnsHostnames"
+                    },
+                    "enable_dns_support": {
+                      "boolValue": true,
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.enableDnsSupport"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-west-2"
+                    },
+                    "tags": {
+                      "objectValue": {
+                        "entries": {
+                          "Name": {
+                            "flags": "1",
+                            "sourceFieldName": "spec.forProvider.tags.Name",
+                            "stringValue": "configuration-aws-network"
+                          }
+                        }
+                      },
+                      "sourceFieldName": "spec.forProvider.tags"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_vpc"
+                      },
+                      {
+                        "value": "configuration-aws-network-vpc"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_vpc",
+                  "source": {
+                    "endLine": "538",
+                    "filename": "testdata/aws-network/rendered.yaml",
+                    "startLine": "508"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/VPC/configuration-aws-network/vpc",
+                "isSupported": true,
+                "region": "us-west-2",
+                "supportsTags": true,
+                "tags": [
+                  {
+                    "key": {
+                      "stringValue": "Name"
+                    },
+                    "value": {
+                      "stringValue": "configuration-aws-network"
+                    }
+                  }
+                ],
+                "type": "vpcs"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

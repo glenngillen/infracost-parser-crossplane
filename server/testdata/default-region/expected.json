@@ -1,0 +1,49 @@
+{
+  "tree": {
+    "providers": {
+      "aws": {
+        "services": {
+          "ec2": {
+            "resources": [
+              {
+                "attributes": {
+                  "entries": {
+                    "cidr_block": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.cidrBlock",
+                      "stringValue": "10.1.0.0/16"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_vpc"
+                      },
+                      {
+                        "value": "regionless-vpc"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_vpc",
+                  "source": {
+                    "endLine": "8",
+                    "filename": "testdata/default-region/rendered.yaml",
+                    "startLine": "1"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.upbound.io/VPC/regionless-vpc",
+                "isSupported": true,
+                "region": "eu-central-1",
+                "regionIsSynthetic": true,
+                "type": "vpcs"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

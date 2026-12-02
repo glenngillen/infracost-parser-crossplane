@@ -1,0 +1,55 @@
+---
+apiVersion: ec2.aws.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: my-web-server
+  labels:
+    crossplane.io/composite: my-app
+spec:
+  forProvider:
+    ami: ami-0c55b159cbfafe1f0
+    instanceType: t3.medium
+    region: us-east-1
+    rootBlockDevice:
+    - volumeSize: 50
+      volumeType: gp3
+    tags:
+      Name: my-web-server
+    subnetIdRef:
+      name: my-subnet
+  providerConfigRef:
+    name: default
+---
+apiVersion: rds.aws.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: my-database
+spec:
+  forProvider:
+    allocatedStorage: 100
+    engine: postgres
+    engineVersion: "15.4"
+    instanceClass: db.m5.large
+    multiAz: true
+    region: us-east-1
+    username: admin
+  initProvider:
+    storageType: gp3
+    skipFinalSnapshot: true
+  providerConfigRef:
+    name: default
+---
+apiVersion: ec2.aws.m.upbound.io/v1beta1
+kind: NATGateway
+metadata:
+  annotations:
+    crossplane.io/composition-resource-name: nat
+  generateName: my-app-
+  labels:
+    crossplane.io/composite: my-app
+  namespace: crossplane-system
+spec:
+  forProvider:
+    region: us-east-1
+    subnetIdSelector:
+      matchControllerRef: true

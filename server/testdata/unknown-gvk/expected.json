@@ -1,0 +1,66 @@
+{
+  "diagnostics": [
+    {
+      "error": "unknown managed resource GVK futuristic.aws.m.upbound.io/QuantumCluster — not in the plugin's mapping tables; regenerate mappings against a newer provider version",
+      "type": "DIAGNOSTIC_TYPE_PARSE_ERROR",
+      "warning": true
+    }
+  ],
+  "tree": {
+    "providers": {
+      "aws": {
+        "services": {
+          "ec2": {
+            "resources": [
+              {
+                "attributes": {
+                  "entries": {
+                    "cidr_block": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.cidrBlock",
+                      "stringValue": "10.0.0.0/16"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-east-1"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_vpc"
+                      },
+                      {
+                        "value": "my-app-vpc"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_vpc",
+                  "source": {
+                    "endLine": "26",
+                    "filename": "testdata/unknown-gvk/rendered.yaml",
+                    "startLine": "14"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/VPC/my-app/vpc",
+                "isSupported": true,
+                "region": "us-east-1",
+                "type": "vpcs"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "unsupportedResources": [
+      {
+        "id": "futuristic.aws.m.upbound.io/QuantumCluster/quantum",
+        "type": "futuristic.aws.m.upbound.io/QuantumCluster"
+      }
+    ]
+  }
+}

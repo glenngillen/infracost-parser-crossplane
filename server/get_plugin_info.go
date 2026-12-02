@@ -1,0 +1,24 @@
+package server
+
+import (
+	"context"
+
+	pluginpb "github.com/infracost/proto/gen/go/infracost/plugin"
+)
+
+// version is set at build time:
+//
+//	go build -ldflags "-X github.com/haarchri/infracost-parser-crossplane/server.version=$(git describe --tags)"
+var version = "dev"
+
+func (s *Server) GetPluginInfo(_ context.Context, _ *pluginpb.GetPluginInfoRequest) (*pluginpb.GetPluginInfoResponse, error) {
+	trace("GetPluginInfo")
+	return &pluginpb.GetPluginInfoResponse{
+		Name:        "haarchri/crossplane",
+		Version:     version,
+		Description: "Parses pre-rendered Crossplane manifests (crossplane render / up composition render output) into priceable Terraform-typed resources",
+		Url:         "https://github.com/haarchri/infracost-parser-crossplane",
+		Author:      "haarchri",
+		Type:        pluginpb.PluginType_PARSER,
+	}, nil
+}

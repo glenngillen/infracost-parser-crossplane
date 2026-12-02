@@ -1,0 +1,219 @@
+{
+  "tree": {
+    "providers": {
+      "aws": {
+        "services": {
+          "ec2": {
+            "resources": [
+              {
+                "attributes": {
+                  "entries": {
+                    "ami": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.ami",
+                      "stringValue": "ami-0c55b159cbfafe1f0"
+                    },
+                    "instance_type": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.instanceType",
+                      "stringValue": "t3.medium"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-east-1"
+                    },
+                    "root_block_device": {
+                      "flags": "1",
+                      "listValue": {
+                        "values": [
+                          {
+                            "flags": "1",
+                            "objectValue": {
+                              "entries": {
+                                "volume_size": {
+                                  "flags": "1",
+                                  "intValue": "50",
+                                  "sourceFieldName": "spec.forProvider.rootBlockDevice[0].volumeSize"
+                                },
+                                "volume_type": {
+                                  "flags": "1",
+                                  "sourceFieldName": "spec.forProvider.rootBlockDevice[0].volumeType",
+                                  "stringValue": "gp3"
+                                }
+                              }
+                            },
+                            "sourceFieldName": "spec.forProvider.rootBlockDevice[0]"
+                          }
+                        ]
+                      },
+                      "sourceFieldName": "spec.forProvider.rootBlockDevice"
+                    },
+                    "tags": {
+                      "objectValue": {
+                        "entries": {
+                          "Name": {
+                            "flags": "1",
+                            "sourceFieldName": "spec.forProvider.tags.Name",
+                            "stringValue": "my-web-server"
+                          }
+                        }
+                      },
+                      "sourceFieldName": "spec.forProvider.tags"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_instance"
+                      },
+                      {
+                        "value": "my-web-server"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_instance",
+                  "source": {
+                    "endLine": "21",
+                    "filename": "testdata/aws-priced/rendered.yaml",
+                    "startLine": "1"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.upbound.io/Instance/my-web-server",
+                "isSupported": true,
+                "region": "us-east-1",
+                "supportsTags": true,
+                "tags": [
+                  {
+                    "key": {
+                      "stringValue": "Name"
+                    },
+                    "value": {
+                      "stringValue": "my-web-server"
+                    }
+                  }
+                ],
+                "type": "instances"
+              },
+              {
+                "attributes": {
+                  "entries": {
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-east-1"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_nat_gateway"
+                      },
+                      {
+                        "value": "my-app-nat"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_nat_gateway",
+                  "source": {
+                    "endLine": "55",
+                    "filename": "testdata/aws-priced/rendered.yaml",
+                    "startLine": "41"
+                  }
+                },
+                "flags": "1",
+                "id": "ec2.aws.m.upbound.io/NATGateway/my-app/nat",
+                "isSupported": true,
+                "region": "us-east-1",
+                "type": "nat_gateways"
+              }
+            ]
+          },
+          "rds": {
+            "resources": [
+              {
+                "attributes": {
+                  "entries": {
+                    "allocated_storage": {
+                      "flags": "1",
+                      "intValue": "100",
+                      "sourceFieldName": "spec.forProvider.allocatedStorage"
+                    },
+                    "engine": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.engine",
+                      "stringValue": "postgres"
+                    },
+                    "engine_version": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.engineVersion",
+                      "stringValue": "15.4"
+                    },
+                    "instance_class": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.instanceClass",
+                      "stringValue": "db.m5.large"
+                    },
+                    "multi_az": {
+                      "boolValue": true,
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.multiAz"
+                    },
+                    "region": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.region",
+                      "stringValue": "us-east-1"
+                    },
+                    "skip_final_snapshot": {
+                      "boolValue": true,
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.skipFinalSnapshot"
+                    },
+                    "storage_type": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.storageType",
+                      "stringValue": "gp3"
+                    },
+                    "username": {
+                      "flags": "1",
+                      "sourceFieldName": "spec.forProvider.username",
+                      "stringValue": "admin"
+                    }
+                  }
+                },
+                "definition": {
+                  "address": {
+                    "segments": [
+                      {
+                        "value": "aws_db_instance"
+                      },
+                      {
+                        "value": "my-database"
+                      }
+                    ]
+                  },
+                  "resourceType": "aws_db_instance",
+                  "source": {
+                    "endLine": "40",
+                    "filename": "testdata/aws-priced/rendered.yaml",
+                    "startLine": "22"
+                  }
+                },
+                "flags": "1",
+                "id": "rds.aws.upbound.io/Instance/my-database",
+                "isSupported": true,
+                "region": "us-east-1",
+                "type": "instances"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

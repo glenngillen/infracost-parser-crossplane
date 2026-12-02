@@ -1,0 +1,26 @@
+---
+apiVersion: futuristic.aws.m.upbound.io/v1beta1
+kind: QuantumCluster
+metadata:
+  annotations:
+    crossplane.io/composition-resource-name: quantum
+  generateName: my-app-
+  labels:
+    crossplane.io/composite: my-app
+spec:
+  forProvider:
+    region: us-east-1
+    qubitCount: 128
+---
+apiVersion: ec2.aws.m.upbound.io/v1beta1
+kind: VPC
+metadata:
+  annotations:
+    crossplane.io/composition-resource-name: vpc
+  generateName: my-app-
+  labels:
+    crossplane.io/composite: my-app
+spec:
+  forProvider:
+    cidrBlock: 10.0.0.0/16
+    region: us-east-1
