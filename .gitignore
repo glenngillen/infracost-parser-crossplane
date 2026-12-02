@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Binaries
+/infracost-parser-crossplane
+*.exe
+*.dll
+*.so
+*.dylib
+
+# Test artifacts
+*.test
+*.out
+coverage.*
+
+# Go workspace
+go.work
+go.work.sum
+
+# IDE
+.idea/
+.vscode/
