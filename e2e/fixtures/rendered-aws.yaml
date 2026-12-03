@@ -20,22 +20,18 @@ spec:
   providerConfigRef:
     name: default
 ---
-apiVersion: rds.aws.upbound.io/v1beta1
-kind: Instance
+apiVersion: eks.aws.upbound.io/v1beta1
+kind: Cluster
 metadata:
-  name: my-database
+  name: my-cluster
 spec:
   forProvider:
-    allocatedStorage: 100
-    engine: postgres
-    engineVersion: "15.4"
-    instanceClass: db.m5.large
-    multiAz: true
     region: us-east-1
-    username: admin
-  initProvider:
-    storageType: gp3
-    skipFinalSnapshot: true
+    roleArnRef:
+      name: my-cluster-role
+    vpcConfig:
+    - subnetIdRefs:
+      - name: my-subnet
   providerConfigRef:
     name: default
 ---

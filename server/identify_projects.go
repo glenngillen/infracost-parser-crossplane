@@ -70,7 +70,6 @@ func containsManagedResource(path string) bool {
 	}
 	defer f.Close()
 
-	suffixes := mappings.GroupSuffixes()
 	scanner := bufio.NewScanner(io.LimitReader(f, sniffLimit))
 	scanner.Buffer(make([]byte, 64*1024), 1024*1024)
 	for scanner.Scan() {
@@ -83,10 +82,8 @@ func containsManagedResource(path string) bool {
 		if !ok {
 			continue
 		}
-		for _, suffix := range suffixes {
-			if strings.HasSuffix(group, suffix) {
-				return true
-			}
+		if mappings.IsManagedResourceGroup(group) {
+			return true
 		}
 	}
 	return false

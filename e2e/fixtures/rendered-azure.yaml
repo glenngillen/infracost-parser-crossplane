@@ -1,0 +1,45 @@
+---
+apiVersion: azure.upbound.io/v1beta1
+kind: ResourceGroup
+metadata:
+  name: my-rg
+spec:
+  forProvider:
+    location: eastus
+---
+apiVersion: compute.azure.upbound.io/v1beta1
+kind: LinuxVirtualMachine
+metadata:
+  name: my-azure-vm
+  labels:
+    crossplane.io/composite: my-app
+spec:
+  forProvider:
+    location: eastus
+    size: Standard_D2s_v3
+    adminUsername: adminuser
+    resourceGroupNameRef:
+      name: my-rg
+    osDisk:
+    - caching: ReadWrite
+      storageAccountType: Premium_LRS
+      diskSizeGb: 50
+  providerConfigRef:
+    name: default
+---
+apiVersion: dbforpostgresql.azure.m.upbound.io/v1beta1
+kind: FlexibleServer
+metadata:
+  annotations:
+    crossplane.io/composition-resource-name: database
+  generateName: my-app-
+  labels:
+    crossplane.io/composite: my-app
+  namespace: crossplane-system
+spec:
+  forProvider:
+    location: eastus
+    skuName: GP_Standard_D2s_v3
+    storageMb: 65536
+    resourceGroupNameSelector:
+      matchControllerRef: true

@@ -1,7 +1,8 @@
 // Package mappings resolves Crossplane managed-resource GVKs to Terraform
 // resource types. The per-provider tables are generated from the Upjet
-// provider repositories by cmd/gen-mappings; this file is the hand-written
-// registry and lookup logic on top of them.
+// provider Go modules by tools/gen-mappings (bump the deps in its go.mod to
+// pick up new resources); this file is the hand-written registry and lookup
+// logic on top of them.
 package mappings
 
 import "strings"
@@ -35,14 +36,25 @@ type providerFamily struct {
 	// groupSuffix is the normalized (cluster-scoped) API group suffix,
 	// e.g. ".aws.upbound.io".
 	groupSuffix string
+	// providerKey is the fallback tree provider bucket for kinds whose TF
+	// type has not been calibrated into the family's typeMap.
 	providerKey string
 	gvkToTF     map[string]string
+	typeMap     map[string]InternalType
 }
 
-// families routes an API group to its provider table. GCP and Azure are added
-// here once their tables are generated.
+// matches reports whether a normalized group belongs to this family: either a
+// service-prefixed group ("ec2.aws.upbound.io") or the bare root group
+// ("azure.upbound.io", home of e.g. ResourceGroup).
+func (f providerFamily) matches(group string) bool {
+	return strings.HasSuffix(group, f.groupSuffix) || group == strings.TrimPrefix(f.groupSuffix, ".")
+}
+
+// families routes an API group to its provider table.
 var families = []providerFamily{
-	{groupSuffix: ".aws.upbound.io", providerKey: "aws", gvkToTF: awsGVKToTF},
+	{groupSuffix: ".aws.upbound.io", providerKey: "aws", gvkToTF: awsGVKToTF, typeMap: awsTypeMap},
+	{groupSuffix: ".azure.upbound.io", providerKey: "azure", gvkToTF: azureGVKToTF, typeMap: azureTypeMap},
+	{groupSuffix: ".gcp.upbound.io", providerKey: "google", gvkToTF: gcpGVKToTF, typeMap: gcpTypeMap},
 }
 
 // NormalizeGroup maps the namespaced v2 API groups (*.m.upbound.io) onto the
@@ -56,7 +68,7 @@ func NormalizeGroup(group string) string {
 func Lookup(group, kind string) (Info, bool) {
 	g := NormalizeGroup(group)
 	for _, f := range families {
-		if !strings.HasSuffix(g, f.groupSuffix) {
+		if !f.matches(g) {
 			continue
 		}
 		tfType, ok := f.gvkToTF[g+"/"+kind]
@@ -68,7 +80,7 @@ func Lookup(group, kind string) (Info, bool) {
 			ProviderKey: f.providerKey,
 			Service:     strings.SplitN(g, ".", 2)[0],
 		}
-		if it, ok := awsTypeMap[tfType]; ok {
+		if it, ok := f.typeMap[tfType]; ok {
 			info.ProviderKey = it.ProviderKey
 			info.Service = it.Service
 			info.InternalType = it.Type
@@ -78,12 +90,16 @@ func Lookup(group, kind string) (Info, bool) {
 	return Info{}, false
 }
 
-// AllTFTypes returns every Terraform resource type present in the GVK tables
-// (deduplicated). Used by cmd/gen-typemap.
-func AllTFTypes() []string {
+// TFTypesFor returns every Terraform resource type present in the GVK table
+// of the family with the given provider key (deduplicated). Used by
+// cmd/gen-typemap.
+func TFTypesFor(providerKey string) []string {
 	seen := map[string]bool{}
 	var out []string
 	for _, f := range families {
+		if f.providerKey != providerKey {
+			continue
+		}
 		for _, tfType := range f.gvkToTF {
 			if !seen[tfType] {
 				seen[tfType] = true
@@ -100,23 +116,9 @@ func AllTFTypes() []string {
 func IsManagedResourceGroup(group string) bool {
 	g := NormalizeGroup(group)
 	for _, f := range families {
-		if strings.HasSuffix(g, f.groupSuffix) {
+		if f.matches(g) {
 			return true
 		}
 	}
 	return false
-}
-
-// GroupSuffixes returns every API group suffix (cluster-scoped and namespaced
-// v2 variants) that identifies a managed resource. IdentifyProjects uses these
-// to content-sniff rendered manifest files.
-func GroupSuffixes() []string {
-	var out []string
-	for _, f := range families {
-		out = append(out,
-			f.groupSuffix,
-			strings.Replace(f.groupSuffix, ".upbound.io", ".m.upbound.io", 1),
-		)
-	}
-	return out
 }

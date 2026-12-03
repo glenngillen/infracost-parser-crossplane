@@ -111,7 +111,7 @@ func region(attrs map[string]any, providerKey string) string {
 			}
 		}
 		return ""
-	case "azurerm":
+	case "azure":
 		// normalize "West Europe" -> "westeurope" (azurerm slug form)
 		s, _ := attrs["location"].(string)
 		return strings.ToLower(strings.ReplaceAll(s, " ", ""))

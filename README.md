@@ -4,13 +4,16 @@ An [Infracost](https://www.infracost.io) parser plugin that turns **pre-rendered
 Crossplane manifests** into cost estimates.
 
 Upjet-based Crossplane providers ([provider-upjet-aws](https://github.com/crossplane-contrib/provider-upjet-aws),
--gcp, -azure) are thin wrappers around the Terraform providers: a managed
-resource's `spec.forProvider` fields are camelCase re-encodings of the Terraform
-schema's snake_case attributes, and every GVK corresponds to exactly one
-Terraform resource type. This plugin reverses that mapping — it parses rendered
-managed resources into Infracost's cost tree with Terraform types
-(`aws_instance`, `aws_db_instance`, ...) and snake_case attributes, and the
-official Infracost provider plugins price them. No custom pricing logic.
+[-azure](https://github.com/crossplane-contrib/provider-upjet-azure),
+[-gcp](https://github.com/crossplane-contrib/provider-upjet-gcp)) are thin
+wrappers around the Terraform providers: a managed resource's
+`spec.forProvider` fields are camelCase re-encodings of the Terraform schema's
+snake_case attributes, and every GVK corresponds to exactly one Terraform
+resource type. This plugin reverses that mapping — it parses rendered managed
+resources into Infracost's cost tree with Terraform types (`aws_instance`,
+`azurerm_linux_virtual_machine`, `google_compute_instance`, ...) and
+snake_case attributes, and the official Infracost provider plugins price them.
+No custom pricing logic.
 
 ## Workflow
 
@@ -62,8 +65,10 @@ Conversion details:
 - Identity comes from the `crossplane.io/composition-resource-name` annotation
   plus the `crossplane.io/composite` label (rendered resources usually only
   have `metadata.generateName`), falling back to `metadata.name`.
-- Region comes from `spec.forProvider.region` (AWS), with
-  `default_region` (see below) as fallback.
+- Region comes from `spec.forProvider.region` (AWS, GCP — with GCP falling
+  back to deriving it from `zone`) or `spec.forProvider.location` (Azure,
+  normalized to the lowercase slug form), with `default_region` (see below)
+  as fallback.
 
 ## Options (`raw_options`)
 
@@ -78,15 +83,28 @@ The plugin's project options in `infracost.yml`:
 
 ## Supported providers
 
-- **AWS** — generated from provider-upjet-aws (see the pinned tag in
-  `cmd/gen-mappings/main.go`); both cluster-scoped (`*.aws.upbound.io`) and
-  namespaced v2 (`*.aws.m.upbound.io`) API groups.
-- GCP and Azure: planned; the generator is provider-generic.
+- **AWS** — provider-upjet-aws, 1083 GVKs; groups `*.aws.upbound.io` and
+  namespaced v2 `*.aws.m.upbound.io`.
+- **Azure** — provider-upjet-azure, 778 GVKs; groups `*.azure.upbound.io` /
+  `*.azure.m.upbound.io` (including the bare root group `azure.upbound.io`,
+  home of `ResourceGroup`).
+- **GCP** — provider-upjet-gcp, 420 GVKs; groups `*.gcp.upbound.io` /
+  `*.gcp.m.upbound.io`.
 
-Two generated tables drive the plugin:
+The provider versions the tables are generated from are the Go module
+dependencies in `tools/gen-mappings/go.mod` — bump them (Renovate-friendly)
+and regenerate to pick up new resources. Each generated file's header records
+the exact base version.
 
-1. **GVK → Terraform type** (`make generate-mappings`): AST-extracted from the
-   Upjet provider repo (1029 AWS resources at the pinned tag).
+Two generated tables per provider drive the plugin (files named
+`internal/mappings/zz_*_generated.go`, following the Crossplane convention for
+generated code):
+
+1. **GVK → Terraform type** (`make generate-mappings`): extracted from the
+   Upjet provider Go modules by registering each provider's API scheme and
+   reading `GetTerraformResourceType()` off every managed-resource kind — no
+   repo cloning or source-layout assumptions. The extractor cross-checks the
+   result against the provider's `config/generated.lst`.
 2. **Terraform type → provider-internal type** (`make generate-typemap`): the
    Infracost pricing plugins route on an internal type registry (e.g.
    `aws_instance` → service `ec2`, type `instances`), not on Terraform type
@@ -96,10 +114,10 @@ Two generated tables drive the plugin:
    internal type are exactly the ones Infracost cannot price (free or
    unsupported) — they are marked unsupported in the tree.
 
-Regenerate both after bumping the pinned provider tag or after Infracost adds
-newly priced resource types. New GVKs that ship in provider versions newer than
-the pinned tag show up as `unsupported_resources` with a warning until you
-regenerate.
+Regenerate both after bumping the provider modules or after Infracost adds
+newly priced resource types. New GVKs that ship in provider versions newer
+than the pinned modules show up as `unsupported_resources` with a warning
+until you regenerate.
 
 ## Development
 
@@ -107,6 +125,7 @@ regenerate.
 make build            # build the plugin binary
 make test             # unit tests (golden fixtures under server/testdata)
 make install          # copy the binary into the infracost plugin directory
+make e2e              # breakdown over e2e/fixtures (aws, azure, gcp demos)
 infracost plugin list # verify discovery: "haarchri/crossplane"
 ```
 
@@ -123,9 +142,16 @@ infracost breakdown --path examples/ --log-level debug
   is claimed whole by this plugin, so the Kubernetes workloads in it are not
   priced by the official kubernetes parser. Render Crossplane output into its
   own directory.
-- Attribute names inside nested blocks are passed through as snake_case
-  Terraform names; the pricing plugins' internal attribute registry mostly
-  matches top-level names but can differ for nested blocks (e.g.
-  `root_block_device` volume size/type are not yet picked up — the instance
-  still prices, the volume falls back to defaults). Attribute-level calibration
-  is planned; a per-attribute override table exists for exactly this.
+- Attributes are passed through as snake_case Terraform names, but the pricing
+  plugins read a per-resource *internal* attribute schema that the official
+  terraform parser translates into: keys can be renamed
+  (`storage_account_type` → `disk_type`), nested blocks flattened
+  (`settings[0].tier` → `tier`), and string values converted to enums
+  (`engine: "postgres"` → `2`). Resources whose cost drivers survive the
+  pass-through (e.g. `aws_instance`, `azurerm_linux_virtual_machine`,
+  `google_compute_instance`) price correctly; resources that depend on
+  renamed/flattened/enum attributes (e.g. `aws_db_instance`,
+  `azurerm_managed_disk`, `google_sql_database_instance`) currently price at
+  $0 or fall back to defaults. Attribute-level calibration (capturing the
+  translation schema the same way the typemap is calibrated) is the planned
+  fix; `cmd/tf-probe` dumps the official parser's tree for comparing schemas.
