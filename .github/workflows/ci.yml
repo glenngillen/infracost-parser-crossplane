@@ -63,4 +63,4 @@ jobs:
         working-directory: e2e/fixtures
         run: |
           infracost plugin list
-          infracost scan --path .
+          infracost scan .
