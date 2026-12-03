@@ -54,8 +54,10 @@ is 5, kubernetes is 0), but a file claim always loses to a directory claim.
 
 Conversion details:
 
-- `spec.forProvider` is deep-merged over `spec.initProvider` (forProvider wins)
-  and converted to snake_case Terraform attributes.
+- `spec.forProvider` is deep-merged over `spec.initProvider` (forProvider
+  wins). Types with a calibrated attribute schema (see below) are projected
+  into the provider-internal attribute keys, kinds, and enums; the rest pass
+  through as snake_case Terraform attributes.
 - `*Ref` / `*Refs` / `*Selector` fields (e.g. `vpcIdSelector`) are dropped —
   they carry no concrete value at render time, so the referenced Terraform
   attribute is simply absent. This is usually cost-neutral (IDs don't drive
@@ -96,7 +98,7 @@ dependencies in `tools/gen-mappings/go.mod` — bump them (Renovate-friendly)
 and regenerate to pick up new resources. Each generated file's header records
 the exact base version.
 
-Two generated tables per provider drive the plugin (files named
+Three generated tables per provider drive the plugin (files named
 `internal/mappings/zz_*_generated.go`, following the Crossplane convention for
 generated code):
 
@@ -113,6 +115,17 @@ generated code):
    `infracost scan` once) over synthetic configs. Types without a calibrated
    internal type are exactly the ones Infracost cannot price (free or
    unsupported) — they are marked unsupported in the tree.
+3. **Terraform type → internal attribute schema** (same `make
+   generate-typemap` run): the pricing plugins also read provider-internal
+   attribute keys, not Terraform names — the official parser renames keys
+   (`storage_account_type` → `disk_type`), flattens nested blocks
+   (`settings[0].tier` → `tier`), and converts strings to enums
+   (`engine: "postgres"` → `2`). gen-typemap captures each calibrated type's
+   schema from the same parse and then probes every enum-kinded attribute
+   with a corpus of candidate values (`cmd/gen-typemap/attrs.go`) to learn
+   the string → enum mappings. The converter projects `spec.forProvider`
+   through this schema; enum values outside the calibrated corpus are
+   omitted so the provider falls back to its default.
 
 Regenerate both after bumping the provider modules or after Infracost adds
 newly priced resource types. New GVKs that ship in provider versions newer
@@ -142,16 +155,10 @@ infracost breakdown --path examples/ --log-level debug
   is claimed whole by this plugin, so the Kubernetes workloads in it are not
   priced by the official kubernetes parser. Render Crossplane output into its
   own directory.
-- Attributes are passed through as snake_case Terraform names, but the pricing
-  plugins read a per-resource *internal* attribute schema that the official
-  terraform parser translates into: keys can be renamed
-  (`storage_account_type` → `disk_type`), nested blocks flattened
-  (`settings[0].tier` → `tier`), and string values converted to enums
-  (`engine: "postgres"` → `2`). Resources whose cost drivers survive the
-  pass-through (e.g. `aws_instance`, `azurerm_linux_virtual_machine`,
-  `google_compute_instance`) price correctly; resources that depend on
-  renamed/flattened/enum attributes (e.g. `aws_db_instance`,
-  `azurerm_managed_disk`, `google_sql_database_instance`) currently price at
-  $0 or fall back to defaults. Attribute-level calibration (capturing the
-  translation schema the same way the typemap is calibrated) is the planned
-  fix; `cmd/tf-probe` dumps the official parser's tree for comparing schemas.
+- Enum-kinded attribute values outside the calibrated corpus (see
+  `cmd/gen-typemap/attrs.go`) are omitted, so the provider prices them with
+  its default — extend the corpus and regenerate to cover more values.
+  Internal attributes the official parser computes (rather than reads from
+  config) are likewise left to provider defaults. `cmd/tf-probe` dumps the
+  official parser's tree to compare schemas when debugging a mispriced
+  resource.

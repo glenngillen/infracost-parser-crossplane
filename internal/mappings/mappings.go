@@ -17,6 +17,27 @@ type InternalType struct {
 	Type        string
 }
 
+// AttrSpec describes one provider-internal attribute of a calibrated
+// Terraform resource type. The pricing plugins do not read Terraform
+// attribute names: the official terraform parser translates them into a
+// per-resource internal schema (keys renamed, nested blocks flattened,
+// strings converted to enums). cmd/gen-typemap calibrates this schema.
+type AttrSpec struct {
+	// Key is the internal attribute key the provider plugin reads,
+	// e.g. "disk_type".
+	Key string
+	// Source is the Terraform-side source path in snake_case,
+	// e.g. "storage_account_type" or "settings[0].tier".
+	Source string
+	// Kind is the value kind the provider expects: "string", "int",
+	// "double", "bool", "enum", or "list".
+	Kind string
+	// Enum maps the Terraform string value to the provider-internal enum
+	// for Kind "enum", e.g. {"Premium_LRS": 4}. Values not in the map are
+	// omitted so the provider falls back to its default.
+	Enum map[string]uint32
+}
+
 // Info describes how a managed-resource GVK maps into the cost tree.
 type Info struct {
 	// TFType is the Terraform resource type, e.g. "aws_instance". It goes
@@ -30,6 +51,10 @@ type Info struct {
 	// plugins route on. Empty when the type has not been calibrated — such
 	// resources cannot be priced and are marked unsupported.
 	InternalType string
+	// Attrs is the calibrated internal attribute schema for the type (nil
+	// when not calibrated; the converter then passes snake_case Terraform
+	// attributes through unchanged).
+	Attrs []AttrSpec
 }
 
 type providerFamily struct {
@@ -41,6 +66,7 @@ type providerFamily struct {
 	providerKey string
 	gvkToTF     map[string]string
 	typeMap     map[string]InternalType
+	attrMap     map[string][]AttrSpec
 }
 
 // matches reports whether a normalized group belongs to this family: either a
@@ -52,9 +78,9 @@ func (f providerFamily) matches(group string) bool {
 
 // families routes an API group to its provider table.
 var families = []providerFamily{
-	{groupSuffix: ".aws.upbound.io", providerKey: "aws", gvkToTF: awsGVKToTF, typeMap: awsTypeMap},
-	{groupSuffix: ".azure.upbound.io", providerKey: "azure", gvkToTF: azureGVKToTF, typeMap: azureTypeMap},
-	{groupSuffix: ".gcp.upbound.io", providerKey: "google", gvkToTF: gcpGVKToTF, typeMap: gcpTypeMap},
+	{groupSuffix: ".aws.upbound.io", providerKey: "aws", gvkToTF: awsGVKToTF, typeMap: awsTypeMap, attrMap: awsAttrMap},
+	{groupSuffix: ".azure.upbound.io", providerKey: "azure", gvkToTF: azureGVKToTF, typeMap: azureTypeMap, attrMap: azureAttrMap},
+	{groupSuffix: ".gcp.upbound.io", providerKey: "google", gvkToTF: gcpGVKToTF, typeMap: gcpTypeMap, attrMap: gcpAttrMap},
 }
 
 // NormalizeGroup maps the namespaced v2 API groups (*.m.upbound.io) onto the
@@ -84,6 +110,7 @@ func Lookup(group, kind string) (Info, bool) {
 			info.ProviderKey = it.ProviderKey
 			info.Service = it.Service
 			info.InternalType = it.Type
+			info.Attrs = f.attrMap[tfType]
 		}
 		return info, true
 	}

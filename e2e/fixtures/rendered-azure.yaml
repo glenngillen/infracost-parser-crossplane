@@ -27,6 +27,23 @@ spec:
   providerConfigRef:
     name: default
 ---
+apiVersion: compute.azure.upbound.io/v1beta1
+kind: ManagedDisk
+metadata:
+  name: my-data-disk
+  labels:
+    crossplane.io/composite: my-app
+spec:
+  forProvider:
+    location: eastus
+    storageAccountType: Premium_LRS
+    diskSizeGb: 100
+    createOption: Empty
+    resourceGroupNameRef:
+      name: my-rg
+  providerConfigRef:
+    name: default
+---
 apiVersion: dbforpostgresql.azure.m.upbound.io/v1beta1
 kind: FlexibleServer
 metadata:

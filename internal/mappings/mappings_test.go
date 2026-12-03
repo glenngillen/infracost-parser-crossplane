@@ -46,7 +46,11 @@ func TestLookup(t *testing.T) {
 			if !ok {
 				t.Fatalf("Lookup(%q, %q) not found", tc.group, tc.kind)
 			}
-			if got != tc.want {
+			if got.InternalType != "" && len(got.Attrs) == 0 {
+				t.Errorf("Lookup(%q, %q): calibrated type has no attribute schema", tc.group, tc.kind)
+			}
+			if got.TFType != tc.want.TFType || got.ProviderKey != tc.want.ProviderKey ||
+				got.Service != tc.want.Service || got.InternalType != tc.want.InternalType {
 				t.Fatalf("Lookup(%q, %q) = %+v, want %+v", tc.group, tc.kind, got, tc.want)
 			}
 		})

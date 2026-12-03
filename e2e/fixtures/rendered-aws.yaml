@@ -35,6 +35,25 @@ spec:
   providerConfigRef:
     name: default
 ---
+apiVersion: rds.aws.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: my-database
+spec:
+  forProvider:
+    allocatedStorage: 100
+    engine: postgres
+    engineVersion: "15.4"
+    instanceClass: db.m5.large
+    multiAz: true
+    region: us-east-1
+    username: admin
+  initProvider:
+    storageType: gp3
+    skipFinalSnapshot: true
+  providerConfigRef:
+    name: default
+---
 apiVersion: ec2.aws.m.upbound.io/v1beta1
 kind: NATGateway
 metadata:

@@ -30,6 +30,22 @@ spec:
   providerConfigRef:
     name: default
 ---
+apiVersion: sql.gcp.upbound.io/v1beta1
+kind: DatabaseInstance
+metadata:
+  name: my-gcp-database
+spec:
+  forProvider:
+    region: us-central1
+    databaseVersion: POSTGRES_15
+    settings:
+    - tier: db-custom-2-7680
+      availabilityType: REGIONAL
+      diskSize: 100
+      diskType: PD_SSD
+  providerConfigRef:
+    name: default
+---
 apiVersion: compute.gcp.m.upbound.io/v1beta1
 kind: Disk
 metadata:

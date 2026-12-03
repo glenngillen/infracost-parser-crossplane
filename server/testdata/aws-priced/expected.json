@@ -17,49 +17,6 @@
                       "flags": "1",
                       "sourceFieldName": "spec.forProvider.instanceType",
                       "stringValue": "t3.medium"
-                    },
-                    "region": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.region",
-                      "stringValue": "us-east-1"
-                    },
-                    "root_block_device": {
-                      "flags": "1",
-                      "listValue": {
-                        "values": [
-                          {
-                            "flags": "1",
-                            "objectValue": {
-                              "entries": {
-                                "volume_size": {
-                                  "flags": "1",
-                                  "intValue": "50",
-                                  "sourceFieldName": "spec.forProvider.rootBlockDevice[0].volumeSize"
-                                },
-                                "volume_type": {
-                                  "flags": "1",
-                                  "sourceFieldName": "spec.forProvider.rootBlockDevice[0].volumeType",
-                                  "stringValue": "gp3"
-                                }
-                              }
-                            },
-                            "sourceFieldName": "spec.forProvider.rootBlockDevice[0]"
-                          }
-                        ]
-                      },
-                      "sourceFieldName": "spec.forProvider.rootBlockDevice"
-                    },
-                    "tags": {
-                      "objectValue": {
-                        "entries": {
-                          "Name": {
-                            "flags": "1",
-                            "sourceFieldName": "spec.forProvider.tags.Name",
-                            "stringValue": "my-web-server"
-                          }
-                        }
-                      },
-                      "sourceFieldName": "spec.forProvider.tags"
                     }
                   }
                 },
@@ -99,15 +56,6 @@
                 "type": "instances"
               },
               {
-                "attributes": {
-                  "entries": {
-                    "region": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.region",
-                      "stringValue": "us-east-1"
-                    }
-                  }
-                },
                 "definition": {
                   "address": {
                     "segments": [
@@ -140,14 +88,14 @@
                 "attributes": {
                   "entries": {
                     "allocated_storage": {
+                      "doubleValue": 100,
                       "flags": "1",
-                      "intValue": "100",
                       "sourceFieldName": "spec.forProvider.allocatedStorage"
                     },
                     "engine": {
+                      "enumValue": 2,
                       "flags": "1",
-                      "sourceFieldName": "spec.forProvider.engine",
-                      "stringValue": "postgres"
+                      "sourceFieldName": "spec.forProvider.engine"
                     },
                     "engine_version": {
                       "flags": "1",
@@ -164,25 +112,10 @@
                       "flags": "1",
                       "sourceFieldName": "spec.forProvider.multiAz"
                     },
-                    "region": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.region",
-                      "stringValue": "us-east-1"
-                    },
-                    "skip_final_snapshot": {
-                      "boolValue": true,
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.skipFinalSnapshot"
-                    },
                     "storage_type": {
+                      "enumValue": 2,
                       "flags": "1",
-                      "sourceFieldName": "spec.forProvider.storageType",
-                      "stringValue": "gp3"
-                    },
-                    "username": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.username",
-                      "stringValue": "admin"
+                      "sourceFieldName": "spec.forProvider.storageType"
                     }
                   }
                 },

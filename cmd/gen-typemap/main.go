@@ -1,10 +1,15 @@
-// gen-typemap calibrates the provider-internal resource type registry by
-// running the official Infracost terraform parser plugin over synthetic
-// Terraform configs (one empty resource block per Terraform type from the GVK
-// mapping tables) and recording, for each Terraform resource type, the tree
-// bucket the parser puts it in: provider key, service key, and the internal
-// `type` string. The Infracost provider plugins route pricing on that internal
-// type, not on the Terraform type name.
+// gen-typemap calibrates the provider-internal resource registry by running
+// the official Infracost terraform parser plugin over synthetic Terraform
+// configs and recording, for each Terraform resource type:
+//
+//   - the tree bucket the parser puts it in (provider key, service key,
+//     internal `type` string) -> zz_<provider>_typemap_generated.go
+//   - the internal attribute schema (internal key, Terraform source path,
+//     value kind) and, for enum-kinded attributes, the string -> enum int
+//     mapping probed from a candidate corpus -> zz_<provider>_attrmap_generated.go
+//
+// The Infracost provider plugins route pricing on the internal type and read
+// the internal attribute keys/kinds, not the Terraform names.
 //
 // Usage:
 //
@@ -29,6 +34,7 @@ import (
 	goplugin "github.com/hashicorp/go-plugin"
 	optionspb "github.com/infracost/proto/gen/go/infracost/parser/options"
 	pluginpb "github.com/infracost/proto/gen/go/infracost/plugin"
+	treepb "github.com/infracost/proto/gen/go/infracost/tree"
 	"google.golang.org/grpc"
 
 	"github.com/haarchri/infracost-parser-crossplane/internal/mappings"
@@ -41,29 +47,37 @@ type providerSpec struct {
 	familyKey string
 	// providerBlock heads the synthetic Terraform config.
 	providerBlock string
-	// varName is the Go map variable emitted, e.g. "awsTypeMap".
-	varName string
-	outFile string
+	// typemapVar / attrmapVar are the Go map variables emitted.
+	typemapVar string
+	attrmapVar string
+	typemapOut string
+	attrmapOut string
 }
 
 var providers = map[string]providerSpec{
 	"aws": {
 		familyKey:     "aws",
 		providerBlock: "provider \"aws\" {\n  region = \"us-east-1\"\n}\n\n",
-		varName:       "awsTypeMap",
-		outFile:       "internal/mappings/zz_aws_typemap_generated.go",
+		typemapVar:    "awsTypeMap",
+		attrmapVar:    "awsAttrMap",
+		typemapOut:    "internal/mappings/zz_aws_typemap_generated.go",
+		attrmapOut:    "internal/mappings/zz_aws_attrmap_generated.go",
 	},
 	"azure": {
 		familyKey:     "azure",
 		providerBlock: "provider \"azurerm\" {\n  features {}\n}\n\n",
-		varName:       "azureTypeMap",
-		outFile:       "internal/mappings/zz_azure_typemap_generated.go",
+		typemapVar:    "azureTypeMap",
+		attrmapVar:    "azureAttrMap",
+		typemapOut:    "internal/mappings/zz_azure_typemap_generated.go",
+		attrmapOut:    "internal/mappings/zz_azure_attrmap_generated.go",
 	},
 	"gcp": {
 		familyKey:     "google",
 		providerBlock: "provider \"google\" {\n  project = \"gen-typemap\"\n  region  = \"us-central1\"\n}\n\n",
-		varName:       "gcpTypeMap",
-		outFile:       "internal/mappings/zz_gcp_typemap_generated.go",
+		typemapVar:    "gcpTypeMap",
+		attrmapVar:    "gcpAttrMap",
+		typemapOut:    "internal/mappings/zz_gcp_typemap_generated.go",
+		attrmapOut:    "internal/mappings/zz_gcp_attrmap_generated.go",
 	},
 }
 
@@ -89,26 +103,43 @@ func main() {
 	defaultParser := filepath.Join(os.Getenv("HOME"), "Library/Caches/infracost/plugins/infracost-parser-terraform")
 	providerName := flag.String("provider", "", "provider to calibrate (aws, azure, gcp)")
 	parserBin := flag.String("parser", defaultParser, "path to the official infracost terraform parser plugin binary")
-	out := flag.String("out", "", "output file (defaults to the provider's file in internal/mappings)")
 	flag.Parse()
 
 	spec, ok := providers[*providerName]
 	if !ok {
 		log.Fatalf("unknown provider %q (want aws, azure, or gcp)", *providerName)
 	}
-	if *out != "" {
-		spec.outFile = *out
-	}
 
 	tfTypes := mappings.TFTypesFor(spec.familyKey)
 	sort.Strings(tfTypes)
 	log.Printf("calibrating %d terraform types against %s", len(tfTypes), *parserBin)
 
+	// Pass 1: empty resources -> internal type buckets + attribute schemas.
 	typemap := map[string]mappings.InternalType{}
+	schemas := map[string][]mappings.AttrSpec{}
 	for start := 0; start < len(tfTypes); start += batchSize {
 		end := min(start+batchSize, len(tfTypes))
-		if err := calibrateBatch(*parserBin, spec, tfTypes[start:end], typemap); err != nil {
+
+		var tf strings.Builder
+		tf.WriteString(spec.providerBlock)
+		for i, t := range tfTypes[start:end] {
+			fmt.Fprintf(&tf, "resource %q \"r%d\" {}\n", t, i)
+		}
+		resources, err := parseConfig(*parserBin, tf.String())
+		if err != nil {
 			log.Fatalf("batch %d-%d: %v", start, end, err)
+		}
+		for _, pr := range resources {
+			tfType := pr.res.GetDefinition().GetResourceType()
+			if tfType == "" || pr.res.GetType() == "" {
+				continue
+			}
+			typemap[tfType] = mappings.InternalType{
+				ProviderKey: pr.providerKey,
+				Service:     pr.serviceKey,
+				Type:        pr.res.GetType(),
+			}
+			captureSchema(schemas, pr.res)
 		}
 		log.Printf("calibrated %d/%d (mapped %d)", end, len(tfTypes), len(typemap))
 	}
@@ -123,46 +154,49 @@ func main() {
 		log.Printf("%d terraform types not recognized by the terraform parser (will stay unsupported): %v", len(missing), missing)
 	}
 
-	code, err := render(spec, parserVersion(), typemap)
-	if err != nil {
-		log.Fatalf("render: %v", err)
-	}
-	if err := os.WriteFile(spec.outFile, code, 0o644); err != nil {
-		log.Fatalf("write: %v", err)
-	}
-	log.Printf("wrote %s with %d entries", spec.outFile, len(typemap))
-}
-
-// parserVersion reads the terraform parser version from `infracost plugin
-// list` so the generated header records the calibration base.
-func parserVersion() string {
-	out, err := exec.Command("infracost", "plugin", "list").Output()
-	if err != nil {
-		return "unknown"
-	}
-	for _, line := range strings.Split(string(out), "\n") {
-		fields := strings.Fields(line)
-		if len(fields) == 2 && fields[0] == "infracost/terraform" {
-			return fields[1]
+	// Pass 2: probe enum-kinded attributes with candidate values.
+	enums := calibrateEnums(*parserBin, spec, collectEnumAttrs(schemas))
+	for tfType, specs := range schemas {
+		for i, s := range specs {
+			if s.Kind == "enum" {
+				specs[i].Enum = enums[tfType][s.Key]
+			}
 		}
 	}
-	return "unknown"
+
+	version := parserVersion()
+	writeGenerated(spec.typemapOut, renderTypemap(spec, version, typemap))
+	writeGenerated(spec.attrmapOut, renderAttrmap(spec, version, schemas))
 }
 
-func calibrateBatch(parserBin string, spec providerSpec, tfTypes []string, typemap map[string]mappings.InternalType) error {
+func writeGenerated(path string, render func() ([]byte, error)) {
+	code, err := render()
+	if err != nil {
+		log.Fatalf("render %s: %v", path, err)
+	}
+	if err := os.WriteFile(path, code, 0o644); err != nil {
+		log.Fatalf("write %s: %v", path, err)
+	}
+	log.Printf("wrote %s", path)
+}
+
+// parsedResource pairs a tree resource with the provider/service buckets it
+// was found under.
+type parsedResource struct {
+	providerKey, serviceKey string
+	res                     *treepb.Resource
+}
+
+// parseConfig runs the official terraform parser plugin over a single
+// synthetic main.tf and returns the flattened resources.
+func parseConfig(parserBin, mainTF string) ([]parsedResource, error) {
 	dir, err := os.MkdirTemp("", "gen-typemap-*")
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer os.RemoveAll(dir)
-
-	var tf bytes.Buffer
-	tf.WriteString(spec.providerBlock)
-	for i, t := range tfTypes {
-		fmt.Fprintf(&tf, "resource %q \"r%d\" {}\n", t, i)
-	}
-	if err := os.WriteFile(filepath.Join(dir, "main.tf"), tf.Bytes(), 0o644); err != nil {
-		return err
+	if err := os.WriteFile(filepath.Join(dir, "main.tf"), []byte(mainTF), 0o644); err != nil {
+		return nil, err
 	}
 
 	client := goplugin.NewClient(&goplugin.ClientConfig{
@@ -175,11 +209,11 @@ func calibrateBatch(parserBin string, spec providerSpec, tfTypes []string, typem
 
 	rpcClient, err := client.Client()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	raw, err := rpcClient.Dispense("plugin")
 	if err != nil {
-		return err
+		return nil, err
 	}
 	parser := raw.(pluginpb.ParserServiceClient)
 
@@ -194,45 +228,98 @@ func calibrateBatch(parserBin string, spec providerSpec, tfTypes []string, typem
 		},
 	})
 	if err != nil {
-		return err
+		return nil, err
 	}
 
+	var out []parsedResource
 	for providerKey, p := range resp.GetTree().GetProviders() {
 		for serviceKey, svc := range p.GetServices() {
 			for _, r := range svc.GetResources() {
-				tfType := r.GetDefinition().GetResourceType()
-				if tfType == "" || r.GetType() == "" {
-					continue
-				}
-				typemap[tfType] = mappings.InternalType{
-					ProviderKey: providerKey,
-					Service:     serviceKey,
-					Type:        r.GetType(),
-				}
+				out = append(out, parsedResource{providerKey: providerKey, serviceKey: serviceKey, res: r})
 			}
 		}
 	}
-	return nil
+	return out, nil
 }
 
-func render(spec providerSpec, parserVersion string, typemap map[string]mappings.InternalType) ([]byte, error) {
-	keys := make([]string, 0, len(typemap))
-	for k := range typemap {
-		keys = append(keys, k)
+// parserVersion reads the terraform parser version from `infracost plugin
+// list` so the generated headers record the calibration base.
+func parserVersion() string {
+	out, err := exec.Command("infracost", "plugin", "list").Output()
+	if err != nil {
+		return "unknown"
 	}
-	sort.Strings(keys)
+	for _, line := range strings.Split(string(out), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) == 2 && fields[0] == "infracost/terraform" {
+			return fields[1]
+		}
+	}
+	return "unknown"
+}
 
-	var b bytes.Buffer
-	fmt.Fprintf(&b, "// Code generated by gen-typemap from the official infracost terraform parser %s; DO NOT EDIT.\n", parserVersion)
-	b.WriteString("package mappings\n\n")
-	fmt.Fprintf(&b, "// %s maps a Terraform resource type to the provider-internal tree\n", spec.varName)
-	b.WriteString("// bucket (provider key, service key, internal type) that the Infracost\n")
-	b.WriteString("// provider plugins route pricing on. Regenerate with `make generate-typemap`.\n")
-	fmt.Fprintf(&b, "var %s = map[string]InternalType{\n", spec.varName)
-	for _, k := range keys {
-		it := typemap[k]
-		fmt.Fprintf(&b, "\t%q: {ProviderKey: %q, Service: %q, Type: %q},\n", k, it.ProviderKey, it.Service, it.Type)
+func renderTypemap(spec providerSpec, version string, typemap map[string]mappings.InternalType) func() ([]byte, error) {
+	return func() ([]byte, error) {
+		keys := make([]string, 0, len(typemap))
+		for k := range typemap {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+
+		var b bytes.Buffer
+		fmt.Fprintf(&b, "// Code generated by gen-typemap from the official infracost terraform parser %s; DO NOT EDIT.\n", version)
+		b.WriteString("package mappings\n\n")
+		fmt.Fprintf(&b, "// %s maps a Terraform resource type to the provider-internal tree\n", spec.typemapVar)
+		b.WriteString("// bucket (provider key, service key, internal type) that the Infracost\n")
+		b.WriteString("// provider plugins route pricing on. Regenerate with `make generate-typemap`.\n")
+		fmt.Fprintf(&b, "var %s = map[string]InternalType{\n", spec.typemapVar)
+		for _, k := range keys {
+			it := typemap[k]
+			fmt.Fprintf(&b, "\t%q: {ProviderKey: %q, Service: %q, Type: %q},\n", k, it.ProviderKey, it.Service, it.Type)
+		}
+		b.WriteString("}\n")
+		return format.Source(b.Bytes())
 	}
-	b.WriteString("}\n")
-	return format.Source(b.Bytes())
+}
+
+func renderAttrmap(spec providerSpec, version string, schemas map[string][]mappings.AttrSpec) func() ([]byte, error) {
+	return func() ([]byte, error) {
+		keys := make([]string, 0, len(schemas))
+		for k := range schemas {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+
+		var b bytes.Buffer
+		fmt.Fprintf(&b, "// Code generated by gen-typemap from the official infracost terraform parser %s; DO NOT EDIT.\n", version)
+		b.WriteString("package mappings\n\n")
+		fmt.Fprintf(&b, "// %s maps a Terraform resource type to its calibrated provider-\n", spec.attrmapVar)
+		b.WriteString("// internal attribute schema. Regenerate with `make generate-typemap`.\n")
+		fmt.Fprintf(&b, "var %s = map[string][]AttrSpec{\n", spec.attrmapVar)
+		for _, k := range keys {
+			fmt.Fprintf(&b, "\t%q: {\n", k)
+			for _, s := range schemas[k] {
+				fmt.Fprintf(&b, "\t\t{Key: %q, Source: %q, Kind: %q", s.Key, s.Source, s.Kind)
+				if len(s.Enum) > 0 {
+					b.WriteString(", Enum: map[string]uint32{")
+					values := make([]string, 0, len(s.Enum))
+					for v := range s.Enum {
+						values = append(values, v)
+					}
+					sort.Strings(values)
+					for i, v := range values {
+						if i > 0 {
+							b.WriteString(", ")
+						}
+						fmt.Fprintf(&b, "%q: %d", v, s.Enum[v])
+					}
+					b.WriteString("}")
+				}
+				b.WriteString("},\n")
+			}
+			b.WriteString("\t},\n")
+		}
+		b.WriteString("}\n")
+		return format.Source(b.Bytes())
+	}
 }
