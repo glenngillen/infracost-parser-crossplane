@@ -48,9 +48,11 @@ jobs:
         if: env.INFRACOST_API_KEY != ''
         with:
           go-version-file: go.mod
+      # infracost/cli is the v2 plugin-based CLI; the infracost/infracost
+      # install script ships the legacy v0.10 binary without plugin support.
       - name: Install infracost
         if: env.INFRACOST_API_KEY != ''
-        run: curl -fsSL https://raw.githubusercontent.com/infracost/infracost/master/scripts/install.sh | sh
+        run: curl -fsSL https://raw.githubusercontent.com/infracost/cli/master/scripts/install.sh | sh
       - name: Install plugin
         if: env.INFRACOST_API_KEY != ''
         run: make install PLUGIN_DIR="$HOME/.cache/infracost/plugins"
