@@ -1,5 +1,5 @@
 // Package manifest loads pre-rendered Crossplane output: a multi-document
-// YAML stream (documents separated by ---) as produced by `crossplane render`
+// YAML stream (documents separated by ---) as produced by `crossplane composition render`
 // or `up composition render`.
 package manifest
 
