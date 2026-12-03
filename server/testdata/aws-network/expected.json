@@ -473,38 +473,6 @@
                       "flags": "1",
                       "sourceFieldName": "spec.forProvider.availabilityZone",
                       "stringValue": "us-west-2a"
-                    },
-                    "cidr_block": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.cidrBlock",
-                      "stringValue": "192.168.0.0/18"
-                    },
-                    "map_public_ip_on_launch": {
-                      "boolValue": true,
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.mapPublicIpOnLaunch"
-                    },
-                    "region": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.region",
-                      "stringValue": "us-west-2"
-                    },
-                    "tags": {
-                      "objectValue": {
-                        "entries": {
-                          "kubernetes.io/role/elb": {
-                            "flags": "1",
-                            "sourceFieldName": "spec.forProvider.tags.kubernetes.io/role/elb",
-                            "stringValue": "1"
-                          },
-                          "networks.aws.platform.upbound.io/network-id": {
-                            "flags": "1",
-                            "sourceFieldName": "spec.forProvider.tags.networks.aws.platform.upbound.io/network-id",
-                            "stringValue": "configuration-aws-network"
-                          }
-                        }
-                      },
-                      "sourceFieldName": "spec.forProvider.tags"
                     }
                   }
                 },
@@ -558,28 +526,6 @@
                       "flags": "1",
                       "sourceFieldName": "spec.forProvider.availabilityZone",
                       "stringValue": "us-west-2a"
-                    },
-                    "cidr_block": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.cidrBlock",
-                      "stringValue": "192.168.128.0/18"
-                    },
-                    "region": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.region",
-                      "stringValue": "us-west-2"
-                    },
-                    "tags": {
-                      "objectValue": {
-                        "entries": {
-                          "kubernetes.io/role/internal-elb": {
-                            "flags": "1",
-                            "sourceFieldName": "spec.forProvider.tags.kubernetes.io/role/internal-elb",
-                            "stringValue": "1"
-                          }
-                        }
-                      },
-                      "sourceFieldName": "spec.forProvider.tags"
                     }
                   }
                 },
@@ -625,28 +571,6 @@
                       "flags": "1",
                       "sourceFieldName": "spec.forProvider.availabilityZone",
                       "stringValue": "us-west-2b"
-                    },
-                    "cidr_block": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.cidrBlock",
-                      "stringValue": "192.168.192.0/18"
-                    },
-                    "region": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.region",
-                      "stringValue": "us-west-2"
-                    },
-                    "tags": {
-                      "objectValue": {
-                        "entries": {
-                          "kubernetes.io/role/internal-elb": {
-                            "flags": "1",
-                            "sourceFieldName": "spec.forProvider.tags.kubernetes.io/role/internal-elb",
-                            "stringValue": "1"
-                          }
-                        }
-                      },
-                      "sourceFieldName": "spec.forProvider.tags"
                     }
                   }
                 },
@@ -692,38 +616,6 @@
                       "flags": "1",
                       "sourceFieldName": "spec.forProvider.availabilityZone",
                       "stringValue": "us-west-2b"
-                    },
-                    "cidr_block": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.cidrBlock",
-                      "stringValue": "192.168.64.0/18"
-                    },
-                    "map_public_ip_on_launch": {
-                      "boolValue": true,
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.mapPublicIpOnLaunch"
-                    },
-                    "region": {
-                      "flags": "1",
-                      "sourceFieldName": "spec.forProvider.region",
-                      "stringValue": "us-west-2"
-                    },
-                    "tags": {
-                      "objectValue": {
-                        "entries": {
-                          "kubernetes.io/role/elb": {
-                            "flags": "1",
-                            "sourceFieldName": "spec.forProvider.tags.kubernetes.io/role/elb",
-                            "stringValue": "1"
-                          },
-                          "networks.aws.platform.upbound.io/network-id": {
-                            "flags": "1",
-                            "sourceFieldName": "spec.forProvider.tags.networks.aws.platform.upbound.io/network-id",
-                            "stringValue": "configuration-aws-network"
-                          }
-                        }
-                      },
-                      "sourceFieldName": "spec.forProvider.tags"
                     }
                   }
                 },

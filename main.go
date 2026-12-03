@@ -1,6 +1,6 @@
 // infracost-parser-crossplane is an Infracost parser plugin that reads
 // pre-rendered Crossplane manifests (the multi-document YAML produced by
-// `crossplane render` or `up composition render`) and translates the Upjet
+// `crossplane composition render` or `up composition render`) and translates the Upjet
 // managed resources in them into Infracost's IaC-agnostic cost tree. The
 // managed resources are thin wrappers around Terraform resources, so the
 // tree carries Terraform resource types and attributes that the official

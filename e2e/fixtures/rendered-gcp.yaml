@@ -1,0 +1,62 @@
+---
+apiVersion: compute.gcp.upbound.io/v1beta1
+kind: Instance
+metadata:
+  name: my-gcp-vm
+  labels:
+    crossplane.io/composite: my-app
+spec:
+  forProvider:
+    machineType: e2-standard-4
+    zone: us-central1-a
+    bootDisk:
+    - initializeParams:
+      - size: 50
+        type: pd-ssd
+    networkInterface:
+    - networkRef:
+        name: my-network
+  providerConfigRef:
+    name: default
+---
+apiVersion: compute.gcp.upbound.io/v1beta1
+kind: Address
+metadata:
+  name: my-static-ip
+spec:
+  forProvider:
+    region: us-central1
+    addressType: EXTERNAL
+  providerConfigRef:
+    name: default
+---
+apiVersion: sql.gcp.upbound.io/v1beta1
+kind: DatabaseInstance
+metadata:
+  name: my-gcp-database
+spec:
+  forProvider:
+    region: us-central1
+    databaseVersion: POSTGRES_15
+    settings:
+    - tier: db-custom-2-7680
+      availabilityType: REGIONAL
+      diskSize: 100
+      diskType: PD_SSD
+  providerConfigRef:
+    name: default
+---
+apiVersion: compute.gcp.m.upbound.io/v1beta1
+kind: Disk
+metadata:
+  annotations:
+    crossplane.io/composition-resource-name: data-disk
+  generateName: my-app-
+  labels:
+    crossplane.io/composite: my-app
+  namespace: crossplane-system
+spec:
+  forProvider:
+    zone: us-central1-a
+    size: 200
+    type: pd-ssd

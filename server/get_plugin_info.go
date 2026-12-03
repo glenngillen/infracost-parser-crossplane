@@ -16,7 +16,7 @@ func (s *Server) GetPluginInfo(_ context.Context, _ *pluginpb.GetPluginInfoReque
 	return &pluginpb.GetPluginInfoResponse{
 		Name:        "haarchri/crossplane",
 		Version:     version,
-		Description: "Parses pre-rendered Crossplane manifests (crossplane render / up composition render output) into priceable Terraform-typed resources",
+		Description: "Parses pre-rendered Crossplane manifests (crossplane composition render / up composition render output) into priceable Terraform-typed resources",
 		Url:         "https://github.com/haarchri/infracost-parser-crossplane",
 		Author:      "haarchri",
 		Type:        pluginpb.PluginType_PARSER,

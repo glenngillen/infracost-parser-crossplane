@@ -1,0 +1,66 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: Build
+        run: go build ./...
+      - name: Vet
+        run: go vet ./...
+      - name: Test
+        run: go test ./...
+
+  # The mapping generator lives in its own module because the Upjet provider
+  # dependencies are huge; vetting it compiles the provider apis trees, so it
+  # runs as a separate cached job.
+  tools:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: tools/gen-mappings/go.mod
+          cache-dependency-path: tools/gen-mappings/go.sum
+      - name: Vet gen-mappings
+        working-directory: tools/gen-mappings
+        run: go vet ./...
+
+  # Prices the demo fixtures (aws, azure, gcp) through the real infracost CLI
+  # and the official provider plugins. Needs the
+  # INFRACOST_CLI_AUTHENTICATION_TOKEN secret (a CLI token from Infracost
+  # Cloud org settings — the v2 CLI cannot log in interactively in CI);
+  # skipped on forks without it.
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      INFRACOST_CLI_AUTHENTICATION_TOKEN: ${{ secrets.INFRACOST_CLI_AUTHENTICATION_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        if: env.INFRACOST_CLI_AUTHENTICATION_TOKEN != ''
+        with:
+          go-version-file: go.mod
+      # infracost/cli is the v2 plugin-based CLI; the infracost/infracost
+      # install script ships the legacy v0.10 binary without plugin support.
+      - name: Install infracost
+        if: env.INFRACOST_CLI_AUTHENTICATION_TOKEN != ''
+        run: curl -fsSL https://raw.githubusercontent.com/infracost/cli/master/scripts/install.sh | sh
+      - name: Install plugin
+        if: env.INFRACOST_CLI_AUTHENTICATION_TOKEN != ''
+        run: make install PLUGIN_DIR="$HOME/.cache/infracost/plugins"
+      - name: Scan demo fixtures
+        if: env.INFRACOST_CLI_AUTHENTICATION_TOKEN != ''
+        working-directory: e2e/fixtures
+        run: |
+          infracost plugin list
+          infracost scan .

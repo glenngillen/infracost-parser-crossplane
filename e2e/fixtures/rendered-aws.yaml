@@ -20,6 +20,21 @@ spec:
   providerConfigRef:
     name: default
 ---
+apiVersion: eks.aws.upbound.io/v1beta1
+kind: Cluster
+metadata:
+  name: my-cluster
+spec:
+  forProvider:
+    region: us-east-1
+    roleArnRef:
+      name: my-cluster-role
+    vpcConfig:
+    - subnetIdRefs:
+      - name: my-subnet
+  providerConfigRef:
+    name: default
+---
 apiVersion: rds.aws.upbound.io/v1beta1
 kind: Instance
 metadata:

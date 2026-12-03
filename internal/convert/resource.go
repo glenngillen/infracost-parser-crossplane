@@ -35,6 +35,14 @@ func Resource(d manifest.Doc, info mappings.Info, filename, defaultRegion string
 		supported = false
 	}
 
+	// Calibrated types carry the provider-internal attribute schema; project
+	// forProvider through it. Uncalibrated types pass snake_case Terraform
+	// attributes through unchanged.
+	attributes := attributesObject(attrs, "spec.forProvider")
+	if len(info.Attrs) > 0 {
+		attributes = projectAttributes(attrs, info.Attrs)
+	}
+
 	name := resourceName(d)
 	res := &tree.Resource{
 		Id:          fmt.Sprintf("%s/%s/%s", d.Group, d.Kind, name),
@@ -43,7 +51,7 @@ func Resource(d manifest.Doc, info mappings.Info, filename, defaultRegion string
 		// The official terraform parser sets flags=1 on parsed resources;
 		// mirror it so downstream consumers treat ours the same way.
 		Flags:      1,
-		Attributes: attributesObject(attrs, "spec.forProvider"),
+		Attributes: attributes,
 		Definition: &tree.Definition{
 			ResourceType: info.TFType,
 			Source: &parserpb.SourceRange{
@@ -111,7 +119,7 @@ func region(attrs map[string]any, providerKey string) string {
 			}
 		}
 		return ""
-	case "azurerm":
+	case "azure":
 		// normalize "West Europe" -> "westeurope" (azurerm slug form)
 		s, _ := attrs["location"].(string)
 		return strings.ToLower(strings.ReplaceAll(s, " ", ""))
