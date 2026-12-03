@@ -26,7 +26,7 @@ up composition render --xrd apis/networks/definition.yaml \
     examples/networks/configuration-aws-network.yaml > rendered.yaml
 
 # or with the crossplane CLI
-crossplane render xr.yaml composition.yaml functions.yaml > rendered.yaml
+crossplane composition render xr.yaml composition.yaml functions.yaml > rendered.yaml
 
 infracost breakdown --path .
 ```
